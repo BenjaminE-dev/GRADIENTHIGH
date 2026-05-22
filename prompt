@@ -1,0 +1,65 @@
+the event should also show on the teacher dashboard and student dashboard this is my student event form <div id="events" class="tab-content">
+                <div class="dashboard-card">
+                    <h3>School Events</h3>
+                    <p style="color: var(--gray); margin-bottom: 1.5rem;">Stay updated with school activities and
+                        announcements</p>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentEventsTable">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> and my teacher event form<div id="events" class="tab-content">
+                <div class="dashboard-card">
+                    <h3>School Events</h3>
+                    <p style="color: var(--gray); margin-bottom: 1.5rem;">View upcoming school events and announcements
+                    </p>
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherEventsTable">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> and my event logic<?php
+include "db.php"; // database connection
+
+// Add Event
+if (isset($_POST['addEvent'])) {
+    $title = trim($_POST['eventTitle']);
+    $date = trim($_POST['eventDate']);
+    $desc = trim($_POST['eventDescription']);
+
+    if ($title && $date && $desc) {
+        $stmt = $conn->prepare("INSERT INTO events (Title, Date, Description, Status) VALUES (?, ?, ?, 'pending')");
+        $stmt->bind_param("sss", $title, $date, $desc);
+        $stmt->execute();
+        header("Location: admin-events.php?success=1");
+        exit;
+    }
+}
+
+// Approve Event
+if (isset($_GET['approve'])) {
+    $id = intval($_GET['approve']);
+    $conn->query("UPDATE events SET Status='approved' WHERE id=$id");
+    header("Location: admin-events.php?approved=1");
+    exit;
+}
